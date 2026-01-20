@@ -2,10 +2,26 @@ import { db } from "@/drizzle/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { sendEmailVerificationEmail } from "./emails/email-verification";
+import { sendPasswordResetEmail } from "./emails/password-reset-email";
 
 export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
+		requireEmailVerification: true,
+		sendResetPassword: async ({ url, user }) => {
+			await sendPasswordResetEmail({ user, url });
+		},
+	},
+	emailVerification: {
+		autoSignInAfterVerification: true,
+		sendOnSignUp: true,
+		sendVerificationEmail: async ({ user, url }) => {
+			await sendEmailVerificationEmail({
+				user,
+				url,
+			});
+		},
 	},
 	socialProviders: {
 		discord: {
